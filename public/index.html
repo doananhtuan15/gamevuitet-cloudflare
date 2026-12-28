@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7a101c">
+<title>Hội Tết – chơi cùng nhau</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧧</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="coinbar">🍂 <b>LÁ VÀNG</b> <span>Tiền ảo giải trí · Bước giá 1.000 · Không quy đổi tiền thật</span></div>
+<header id="top" hidden>
+  <div class="brand">✳ Hội Tết <small>cùng nhau</small></div>
+  <button id="back" class="ghost" hidden>← Sảnh game</button>
+  <button id="music" class="ghost" aria-label="Nhạc xuân">🎵</button>
+  <button id="mute" class="ghost" aria-label="Âm thanh">🔊</button>
+  <button id="lite" class="ghost" aria-label="Giảm hiệu ứng" title="Giảm hiệu ứng">✨</button>
+  <div id="meinfo"></div>
+</header>
+
+<section id="home">
+  <div class="hero">
+    <p class="eyebrow">KHAI XUÂN GỌI SỐ · HỘI BẠN SUM VẦY</p>
+    <h1>Tết này chung hội.<em>Gọi số, đón niềm vui!</em></h1>
+    <p>Bảy trò chơi ngày Tết, một mã phòng cho cả nhà.</p>
+    <div class="decor" aria-hidden="true"><img src="img/phao.png" alt=""><img src="img/lixi.png" alt=""><img src="img/hoa.png" alt=""><img src="img/xu.png" alt=""></div>
+    <div class="balls"><i>08</i><i>26</i><i>79</i></div>
+  </div>
+  <form class="card join" id="joinform">
+    <h2>Mở hội đầu xuân!</h2>
+    <p class="muted">Không cần tài khoản · Tối đa 20 người</p>
+    <label for="name">Tên hiển thị</label>
+    <input id="name" maxlength="16" autocomplete="nickname" placeholder="Tên của bạn">
+    <button type="button" id="create" class="primary">Tạo phòng mới ↗</button>
+    <div class="or">hoặc vào cùng bạn bè</div>
+    <label for="code">Mã phòng</label>
+    <input id="code" inputmode="numeric" maxlength="6" placeholder="6 chữ số">
+    <button type="submit">Tham gia phòng →</button>
+  </form>
+</section>
+
+<main id="room" hidden>
+  <section id="lobby"></section>
+  <section id="table" hidden>
+    <div id="controls"></div>
+    <div id="play"></div>
+    <div id="logbox" class="log"></div>
+  </section>
+  <details class="card chat"><summary>💬 Trò chuyện <span id="chatnew"></span></summary>
+    <div id="chatlist"></div>
+    <div id="greets" class="greets"></div>
+    <form id="chatform"><input id="chattext" maxlength="120" placeholder="Nhắn cả phòng…"><button>Gửi</button></form>
+  </details>
+</main>
+
+<div id="react" hidden><div id="emotes" hidden></div><button id="reactbtn" aria-label="Thả biểu cảm">😊</button></div>
+<div id="petals" aria-hidden="true"></div>
+<div class="lanterns" aria-hidden="true"><img src="img/lantern.png" alt=""><img src="img/lantern.png" alt=""></div>
+<div id="modal" hidden><div class="card"><div id="modalicon"></div><h2 id="modaltitle"></h2><p id="modalwho"></p><div id="podium"></div><pre id="modaltext"></pre><div class="row center"><button class="primary big" id="modalagain" hidden>🔁 Chơi ván nữa</button><button class="big" id="modalok">Đóng</button></div></div></div>
+<div id="banner" aria-live="polite"></div>
+<div id="toast" role="status" hidden></div>
+<script src="vendor/qrcode.js"></script>
+<script src="fx.js"></script>
+<script src="tlrules.js"></script>
+<script src="rules.js"></script>
+<script src="games-ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
