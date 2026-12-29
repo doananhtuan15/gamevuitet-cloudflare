@@ -8,7 +8,7 @@ const QUICK = {
   cangua: ['Cặp đôi hoặc 1–6 để xuất chuồng và được tung thêm.', 'Đi theo tổng 2 xúc xắc; tới đúng ô địch thì đá.', 'Đưa 4 ngựa lên ô 6-5-4-3 là thắng.'],
   tienlen: ['Đánh hết 13 lá trước là Nhất.', '2 lớn nhất; chất ♥ > ♦ > ♣ > ♠.', 'Chặn bằng bộ cùng loại lớn hơn; hàng mới chặt được heo.', 'Mỗi lượt 20 giây.'],
   xidach: ['Con đủ 16, cái đủ 15 mới được dằn.', 'Xì bàng > Xì dách > Ngũ linh > điểm thường.', 'Trên 21 là quắc.'],
-  baucua: ['Chọn chip rồi chạm con vật để đặt.', 'Chủ phòng bấm Lắc.', 'Mỗi mặt trúng được trả 1 lần cược.'],
+  baucua: ['Chọn chip rồi chạm linh vật để đặt.', 'Chủ phòng lắc và nặn bát.', 'Mỗi mặt trúng được trả 1 lần cược.'],
   mau: ['Đánh lá cùng màu, cùng số hoặc lá đổi màu.', 'Còn 2 lá nhớ bấm HÔ UNO.', 'Hết bài trước là thắng.'],
   oanquan: ['Chọn một ô bên mình rồi chọn hướng rải.', 'Sau ô trống có quân thì được ăn.', 'Quan = 10 điểm; hết quan thì đếm điểm.'],
 };
@@ -29,7 +29,7 @@ const HELP = {
   loto: () => ul(['Chọn tối đa 2 vé, bấm Sẵn sàng, chủ phòng bấm Bắt đầu.', 'Số được gọi ngẫu nhiên 1–90, máy tự khoanh.', 'Một hàng ngang đủ 5 số là KINH, nhận cả hũ (nhiều người thì chia đều).', 'Vé có chữ 🔥 đang chờ 1 số.']),
   cangua: () => ul(['Cặp đôi hoặc 1–6 để xuất chuồng, và được tung thêm.', 'Đi theo tổng 2 xúc xắc, từng ô một; không nhảy qua quân khác.', 'Đến đúng ô có quân đối phương thì đá về chuồng.', 'Trong chuồng lên từng bậc: ô 1→2 cần tổng 2, 2→3 cần tổng 3…; cặp đôi được nâng 1 bậc.', 'Đưa 4 quân vào ô 6-5-4-3 là về đích.', 'Sau 10 giây máy tự tung xúc xắc.']),
   xidach: () => ul(['Bóc bài theo thứ tự ghi trên ghế 1, 2, 3…, nhà cái 🎩 bóc cuối.', 'Con cần từ 16 điểm, cái từ 15 điểm mới được dằn. Tối đa 5 lá.', 'Xì bàng (AA) > Xì dách (A + 10/J/Q/K) > Ngũ linh (5 lá ≤21) > điểm thường. Trên 21 là quắc.', 'Mỗi lượt 30 giây, hết giờ máy bóc hộ cho đủ tuổi rồi dằn.']),
-  baucua: () => ul(['Chọn mức chip rồi chạm vào con vật để đặt.', 'Chủ phòng bấm Lắc. Mỗi xúc xắc trúng cửa của bạn trả 1 lần tiền cược, kèm hoàn cược.']),
+  baucua: () => ul(['Chọn mức chip rồi chạm vào linh vật để đặt. ↶ rút lại lượt vừa đặt, x2 nhân đôi cả bàn của bạn.', 'Chủ phòng bấm LẮC NGAY, rồi kéo lồng kính lên để nặn hoặc bấm MỞ BÁT. Để yên thì tự mở sau vài giây.', 'Mỗi xúc xắc trúng cửa của bạn trả 1 lần tiền cược, kèm hoàn cược.', 'Ô viền vàng là ô đông người đặt nhất. Lịch sử chỉ để xem cho vui.']),
   mau: cfg => ul(['Đánh lá cùng màu, cùng số hoặc lá đổi màu.', cfg.anyColor ? 'Hạ cùng lúc các lá cùng số (khác màu cũng được).' : 'Hạ cùng lúc các lá giống hệt nhau (cùng số, cùng màu).', 'Hạ nhiều lá chức năng thì cộng dồn: hai lá +2 = rút 4.', 'Còn 2 lá phải bấm HÔ UNO. Bị bắt lỗi thì rút 2 lá.', '+4 chỉ đánh khi không còn lá cùng màu.', 'Mỗi lượt 30 giây, hết giờ tự rút và qua lượt.']),
   oanquan: () => ul(['Chọn một ô bên mình rồi chọn hướng rải.', 'Rải hết mà ô kế còn quân thì bốc rải tiếp (gặp ô quan thì dừng).', 'Ô kế trống, ô sau đó có quân thì được ăn; ăn dây được.', 'Quan = 10 điểm. Hết cả 2 quan thì thu quân, ai nhiều điểm hơn thắng.']),
 };

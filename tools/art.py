@@ -4,6 +4,8 @@ from playwright.sync_api import sync_playwright
 IMG = pathlib.Path(__file__).resolve().parent.parent / 'public' / 'img'
 def im(n, x, y, w, rot=0):
     return f'<image href="{(IMG / n).as_uri()}" x="{x}" y="{y}" width="{w}" height="{w}" transform="rotate({rot} {x+w/2} {y+w/2})"/>'
+def round_(n, x, y, w):
+    return f'<image href="{(IMG / n).as_uri()}" x="{x}" y="{y}" width="{w}" height="{w}" style="clip-path:circle(48%)"/><circle cx="{x+w/2}" cy="{y+w/2}" r="{w*.48}" fill="none" stroke="#8e1420" stroke-width="3"/>'
 def card(x, y, rot, face, suit, red):
     c = '#c8102e' if red else '#1d1d1d'
     return (f'<g transform="translate({x} {y}) rotate({rot})"><rect x="-30" y="-44" width="60" height="88" rx="8" fill="#fffdf6" stroke="#8a6a35" stroke-width="2"/>'
@@ -19,7 +21,7 @@ ART = {
     'cangua': '<ellipse cx="128" cy="190" rx="78" ry="24" fill="#d6455d" stroke="#fff" stroke-width="5"/>' + im('p0.png', 48, 34, 170) + '<g transform="translate(58 178) rotate(-14)"><rect x="-22" y="-22" width="44" height="44" rx="9" fill="#fffdf6" stroke="#8a6a35" stroke-width="2"/>' + ''.join(f'<circle cx="{a}" cy="{b}" r="5" fill="#c62828"/>' for a, b in [(-10, -10), (10, -10), (0, 0), (-10, 10), (10, 10)]) + '</g>',
     'tienlen': card(72, 140, -30, '10', '♠', False) + card(100, 126, -12, 'J', '♥', True) + card(132, 122, 6, 'Q', '♣', False) + card(164, 130, 24, '2', '♥', True),
     'xidach': '<g transform="translate(128 126) scale(1.35) translate(-128 -126)">' + card(102, 126, -13, 'A', '♠', False) + card(150, 130, 13, 'K', '♦', True) + '</g>' + im('xu.png', 150, 160, 58),
-    'baucua': im('ga.png', 76, 34, 104) + im('cua.png', 38, 116, 96, -8) + im('ca.png', 124, 116, 96, 8),
+    'baucua': round_('bc/ga.webp', 76, 28, 108) + round_('bc/cua.webp', 34, 118, 100) + round_('bc/ca.webp', 122, 118, 100),
     'mau': uno(82, -20, '#d32f2f', '7') + uno(126, -2, '#1565c0', '+2') + uno(172, 18, '#2e7d32', '⇄'),
     'oanquan': '<path d="M36 100Q36 76 70 76H186Q220 76 220 100V156Q220 182 186 182H70Q36 182 36 156Z" fill="#a9713f" stroke="#ffe29a" stroke-width="4"/>' + ''.join(
         f'<rect x="{66+i*42}" y="{86+j*46}" width="38" height="40" rx="8" fill="#f0d9a8"/>' for i in range(3) for j in range(2)) + ''.join(

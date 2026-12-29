@@ -57,6 +57,12 @@ Build command: `npm install` · Start command: `npm start`. Trên Render, khởi
 - Bài Màu: luật kiểu Uno; không đỡ +2/+4 (chỉ cộng dồn khi một người hạ nhiều lá cùng lúc).
 - Ô ăn quan: quan = 10 điểm, không áp dụng "quan non".
 
+## Thay đổi ở bản 5: Bầu Cua Neon
+- Bàn neon riêng cho Bầu Cua, 6 linh vật lấy từ ảnh bạn gửi.
+- Chip 1k, 5k, 10k, 20k, Tất tay (có hỏi lại), nút Hoàn tác, x2.
+- Chủ phòng bấm LẮC NGAY rồi kéo lồng kính để nặn, hoặc bấm MỞ BÁT; để yên 8 giây thì tự mở. Máy chủ chỉ gửi viên nào đã lộ.
+- Ô viền vàng là ô đông người đặt nhất; lịch sử 10 ván chỉ để xem cho vui.
+
 ## Thay đổi ở bản 4
 - Chạy trên Cloudflare; lưu phòng, tự nối lại khi tắt màn hình hay rớt mạng.
 - Sảnh mới: nền trống đồng, hoa mai, hoa đào; hình riêng cho 7 trò; thẻ game ghi trạng thái và nút vào bàn.

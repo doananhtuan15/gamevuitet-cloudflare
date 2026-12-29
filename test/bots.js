@@ -112,7 +112,19 @@ const rand = a => a[Math.floor(Math.random() * a.length)];
   await tick();
   bots.forEach((b, i) => b.send({ type: 'act', game: 'baucua', a: 'bet', face: i, amt: 5000 }));
   await sleep(30);
+  const before = total();
+  bots[1].send({ type: 'act', game: 'baucua', a: 'double' }); await sleep(30);
+  bots[1].send({ type: 'act', game: 'baucua', a: 'undo' }); await sleep(30);
+  assert.strictEqual(total(), before, 'x2 rồi hoàn tác phải như cũ');
   host.send({ type: 'act', game: 'baucua', a: 'roll' }); await sleep(30);
+  assert.deepStrictEqual(bots[1].st.table.v.dice, [-1, -1, -1], 'chưa mở bát không được lộ xúc xắc');
+  bots[1].errors.length = 0;
+  bots[1].send({ type: 'act', game: 'baucua', a: 'bet', face: 0, amt: 1000 });
+  bots[1].send({ type: 'act', game: 'baucua', a: 'open' }); await sleep(40);
+  assert.strictEqual(bots[1].errors.length, 2, 'đang lắc: không đặt thêm, người thường không mở');
+  host.send({ type: 'act', game: 'baucua', a: 'peek', p: .6 }); await sleep(40);
+  assert.strictEqual(bots[1].st.table.v.dice.filter(d => d >= 0).length, 2, 'nặn 60% lộ 2 viên');
+  host.send({ type: 'act', game: 'baucua', a: 'open' }); await sleep(40);
   assert.ok(host.st.table.result); console.log('OK baucua   →', host.st.table.result.title);
 
   // không lộ bài người khác, và nối lại đúng chỗ

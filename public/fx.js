@@ -73,6 +73,11 @@ const FX = (() => {
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
   }
   const SFX = {
+    chip: () => { tone(2100, 0, .05, 'square', .06); tone(3150, .03, .08, 'sine', .08); },
+    shake: () => { tone(45, 0, 1.9, 'sawtooth', .12, 180); let at = 0; for (let i = 0; i < 20; i++) { tone(300 + Math.random() * 900, at, .035, 'square', .06); at += .15 - i * .0055; } },
+    arp1: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .08, .22, 'square', .07)),
+    arp2: () => [659, 831, 988, 1319, 1661].forEach((f, i) => tone(f, i * .075, .24, 'square', .07)),
+    arp3: () => [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => tone(f, i * .07, .3, 'square', .08)),
     hop: () => tone(520, 0, .09, 'triangle', .2, 760),
     dice: () => { for (let i = 0; i < 9; i++) tone(150 + Math.random() * 500, i * .085, .04, 'square', .07); },
     exit: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .08, .18, 'triangle')),

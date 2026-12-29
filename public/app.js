@@ -54,6 +54,7 @@ document.addEventListener('visibilitychange', () => {
 function send(o) { if (ws?.readyState === 1) ws.send(JSON.stringify(o)); else toast('Chưa kết nối được máy chủ'); }
 const act = (a, extra) => send({ type: 'act', game: App.game, a, ...extra });
 function leaveLocal(msg, keep) {
+  document.body.classList.remove('neon');
   App.session = null; App.game = null; App.st = null; App.coins = null;
   if (!keep) store.set('session', null);
   clearTimeout(retry); clearInterval(beat);
@@ -73,6 +74,7 @@ function open(game) {
   App.game = game; App.sel.clear(); App.local = {}; App.html = {};
   $('#play').innerHTML = $('#controls').innerHTML = '';
   if (App.st) { App.st.table = null; render(); }
+  document.body.classList.toggle('neon', game === 'baucua');
   send({ type: 'watch', game });
   scrollTo(0, 0);
 }
@@ -90,6 +92,7 @@ function render() {
   const last = st.room.chat.at(-1);
   setHTML('#chatlist', st.room.chat.map(c => `<div><b>${esc(c.name)}:</b> ${esc(c.text)}</div>`).join(''));
   $('#chatnew').textContent = last && !$('.chat').open ? `· ${last.name}: ${last.text.slice(0, 30)}` : '';
+  document.body.classList.toggle('neon', App.game === 'baucua');
   if (!App.game) return renderLobby();
   const t = st.table;
   if (!t || t.id !== App.game) return;
@@ -180,6 +183,7 @@ function showResult(t) {
   const r = t.result;
   if (!r || App.seen.has(r.id)) return;
   App.seen.add(r.id);
+  if (t.id === 'baucua') return;   // bàn neon tự diễn kết quả, không che bằng bảng
   const me = App.st.me, won = r.winners.includes(me), lost = r.losers.includes(me);
   openModal({
     icon: won ? '🎉' : lost ? '😢' : '🧧',

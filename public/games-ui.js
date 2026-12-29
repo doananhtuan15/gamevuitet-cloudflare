@@ -433,33 +433,155 @@ const xidach = {
 };
 
 /* ---------- BẦU CUA ---------- */
-const GOURD = '<svg viewBox="0 0 60 70" aria-hidden="true"><defs><radialGradient id="gd" cx=".35" cy=".4"><stop offset="0" stop-color="#d4f06a"/><stop offset="1" stop-color="#3f7d20"/></radialGradient></defs><path d="M30 14c-9 0-13 9-9 17-10 4-15 12-15 21 0 11 11 16 24 16s24-5 24-16c0-9-5-17-15-21 4-8 0-17-9-17z" fill="url(#gd)"/><ellipse cx="21" cy="46" rx="5" ry="9" fill="#fff" opacity=".35"/><path d="M30 14c0-6 3-9 9-10" stroke="#5d4037" stroke-width="4" fill="none"/></svg>';
-const pic = n => `<img src="img/${n}.png" alt="">`;
-const BC = [['Nai', pic('nai')], ['Bầu', GOURD], ['Gà', pic('ga')], ['Cá', pic('ca')], ['Cua', pic('cua')], ['Tôm', pic('tom')]];
+const BC = [['Nai', 'nai', '#2ff5d0'], ['Bầu', 'bau', '#c77dff'], ['Gà', 'ga', '#ff5d8f'], ['Cá', 'ca', '#ffb347'], ['Cua', 'cua', '#3fa9ff'], ['Tôm', 'tom', '#ff6b3d']];
+const bcImg = f => `img/bc/${BC[f][1]}.webp`;
+const bcCube = i => `<div class="ncube" id="nc-${i}">${BC.map((_, f) => `<div class="nf f${f + 1}"><img src="${bcImg(f)}" alt=""></div>`).join('')}<b class="q">?</b></div>`;
+const short = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n / 1000 + 'k';
+const CHIPS = [1000, 5000, 10000, 20000, 'all'];
+
+function bcBurst(x, y, color) {
+  if (FX.still) return;
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('i'), a = i / 12 * Math.PI * 2, r = 30 + Math.random() * 30;
+    p.className = 'spark';
+    p.style.cssText = `left:${x}px;top:${y}px;background:${color};color:${color};--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px`;
+    document.body.append(p);
+    setTimeout(() => p.remove(), 700);
+  }
+}
+// chùm sáng từ 3 viên xúc xắc chiếu xuống ô trúng
+function bcBeams(dice) {
+  const arena = document.querySelector('.neonbc');
+  if (!arena || FX.still || document.hidden) return;
+  const base = arena.getBoundingClientRect();
+  const mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - base.left, r.top + r.height / 2 - base.top]; };
+  const lines = dice.map((f, i) => {
+    const [x1, y1] = mid(document.getElementById('nc-' + i)), [x2, y2] = mid(arena.querySelector(`.cell[data-f="${f}"]`));
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${BC[f][2]}"/>`;
+  }).join('');
+  const box = document.createElement('div');
+  box.className = 'beams';
+  box.innerHTML = `<svg width="${base.width}" height="${base.height}">${lines}</svg>`;
+  arena.append(box);
+  setTimeout(() => box.remove(), 1400);
+}
+// đặt mặt cho xúc xắc: -1 = chưa lộ
+function bcFaces(dice) {
+  dice.forEach((f, i) => {
+    const c = document.getElementById('nc-' + i);
+    if (!c) return;
+    c.classList.toggle('hidden', f < 0);
+    const [x, y] = ROT[(f < 0 ? i : f) + 1];
+    c.style.transform = `rotateX(${x - 14}deg) rotateY(${y + 16}deg)`;
+  });
+}
+function bcLift(p) {
+  const dome = document.getElementById('bc-dome');
+  if (dome) dome.style.transform = `translateY(${-p * 100}%)`;
+}
+function bcDrag(dome) {                       // chủ phòng kéo lồng kính lên để "nặn"
+  let from = null, base = 0, sent = 0, p = 0;
+  dome.addEventListener('pointerdown', e => {
+    if (!dome.classList.contains('mine')) return;
+    from = e.clientY; base = App.st.table.v.peek; p = base; dome.setPointerCapture(e.pointerId); dome.classList.add('drag');
+  });
+  dome.addEventListener('pointermove', e => {
+    if (from == null) return;
+    p = Math.max(base, Math.min(1, base + (from - e.clientY) / 120));
+    bcLift(p);
+    if (Date.now() - sent > 160 || p >= .9) { sent = Date.now(); act('peek', { p }); }
+    if (p >= .9) from = null;
+  });
+  const end = () => { if (from != null) act('peek', { p }); from = null; dome.classList.remove('drag'); };
+  dome.addEventListener('pointerup', end);
+  dome.addEventListener('pointercancel', end);
+}
+
 const baucua = {
-  icon: '🦀', name: 'Bầu cua', noStart: true,
+  icon: '🦀', name: 'Bầu cua', noStart: true, noSkip: true,
   render(t) {
-    const v = t.v, me = App.st.me, chip = App.local.chip || 1000;
-    const mine = v.bets[me] || [];
-    skeleton('bc', '<div class="card felt-bc"><div id="bc-dice"></div><div id="bc-rest"></div></div>');
-    if (App.local.roll !== v.rollId) {
-      const shaking = App.local.roll !== undefined;
-      App.local.roll = v.rollId;
-      $('#bc-dice').innerHTML = `<div class="plate ${shaking ? 'open' : ''}"><div class="die3">${(v.dice || [1, 4, 5]).map(d => `<div>${BC[d][1]}</div>`).join('')}</div><div class="bowl">🧧</div></div>`;
-      const local = App.local;
-      if (shaking) { FX.sfx('dice'); local.busy = wait(2100).then(() => { local.busy = null; if (App.local === local) render(); }); }
+    const v = t.v, me = App.st.me, host = isHost(), shaking = v.stage === 'shake';
+    const mine = v.bets[me] || [], total = mine.reduce((a, b) => a + b, 0), coins = P(me).coins;
+    if (skeleton('bc', `<div class="neonbc">
+      <div class="bc-head"><b>BẦU CUA <i>NEON</i></b><button data-ui="help">❓ Luật</button><button class="bc-histbtn" data-ui="hist">📜 Lịch sử</button></div>
+      <div class="arena"><div class="dicebox">${bcCube(0)}${bcCube(1)}${bcCube(2)}</div><div id="bc-dome"><span></span></div><div id="bc-note"></div></div>
+      <div id="bc-grid"></div><div id="bc-dock"></div><aside id="bc-hist"></aside></div>`)) {
+      bcDrag(document.getElementById('bc-dome'));
+      App.local.roll = undefined;
     }
-    const win = v.rollId && !App.local.busy && !Object.keys(v.bets).length ? v.dice : [];
-    setHTML('#bc-rest', `<p class="row center">${[1000, 5000, 10000, 20000].map(c => `<button class="chipbtn c${c} ${chip === c ? 'on' : ''}" data-ui="chip" data-v="${c}">${c / 1000}K</button>`).join('')}</p>
-    <div class="bc">${BC.map(([n, icon], f) => {
-      const total = Object.values(v.bets).reduce((s, b) => s + b[f], 0);
-      return `<button class="${win.includes(f) ? 'win' : ''}" data-act="bet" data-args='{"face":${f},"amt":${chip}}'>${icon}<b>${n}</b>${total ? `<span class="stack">${total / 1000}K</span>` : ''}<small>${mine[f] ? 'Bạn: ' + money(mine[f]) : '&nbsp;'}</small></button>`;
-    }).join('')}</div>
-    <div class="row center" style="margin-top:10px">${btn('clear', 'Rút lại cược')}${isHost() ? btn('roll', '🎲 Lắc!', {}, 'primary big') : '<span class="muted">Chủ phòng làm cái, bấm lắc</span>'}</div>
-    <div class="people">${Object.entries(v.bets).map(([id, b]) => playerLine(id, '🍂 ' + money(b.reduce((a, c) => a + c, 0)))).join('')}</div>`);
-    return App.local.busy;
+    const local = App.local, dome = document.getElementById('bc-dome'), arena = document.querySelector('.arena');
+    const first = local.roll === undefined;
+    const started = !first && v.rollId !== local.roll && shaking;
+    const opened = !first && !shaking && local.stage === 'shake' && v.rollId === local.roll;
+    local.roll = v.rollId; local.stage = v.stage;
+    arena.classList.toggle('closed', shaking);
+    dome.classList.toggle('mine', shaking && host);
+    if (started) {
+      FX.sfx('shake');
+      arena.classList.add('shaking');
+      clearTimeout(local.shakeT);
+      local.shakeT = setTimeout(() => arena.classList.remove('shaking'), 1900);
+    }
+    if (!shaking) { arena.classList.remove('shaking'); bcLift(1.05); }
+    else if (!dome.classList.contains('drag')) bcLift(v.peek);
+    bcFaces(v.dice || [0, 1, 2]);
+    if (shaking && v.dice.filter(d => d >= 0).length > (local.seen || 0)) FX.sfx('hop');
+    local.seen = shaking ? v.dice.filter(d => d >= 0).length : 0;
+    setHTML('#bc-note', shaking
+      ? `<span class="ring" data-deadline="${v.openAt}" data-total="10000"><span></span></span>${host ? '<small>Kéo lồng kính lên để nặn</small>' : '<small>Chủ phòng đang nặn…</small>'}`
+      : v.dice ? `<small>${v.dice.map(f => BC[f][0]).join(' · ')}</small>` : '<small>Chạm linh vật để đặt cửa</small>');
+
+    const bettors = BC.map((_, f) => Object.values(v.bets).filter(b => b[f]).length);
+    const hottest = Math.max(...bettors);
+    const hits = f => !shaking && v.dice && !Object.keys(v.bets).length && local.roll ? v.dice.filter(d => d === f).length : 0;
+    const myNet = v.net?.[me];
+    setHTML('#bc-grid', BC.map(([n, , color], f) => {
+      const all = Object.values(v.bets).reduce((a, b) => a + b[f], 0), h = hits(f);
+      return `<button class="cell ${h ? 'win' : ''} ${hottest && bettors[f] === hottest ? 'crowd' : ''}" style="--n:${color}" data-ui="put" data-f="${f}" ${shaking ? 'disabled' : ''}>
+        <img src="${bcImg(f)}" alt=""><b>${n}</b>${all ? `<span class="pot">${short(all)}</span>` : ''}${h > 1 ? `<span class="boomx">NỔ x${h}</span>` : ''}${mine[f] ? `<small>Bạn ${short(mine[f])}</small>` : ''}</button>`;
+    }).join(''));
+
+    const chip = local.chip || 1000, off = shaking ? 'disabled' : '';
+    setHTML('#bc-dock', `<div class="chips">${CHIPS.map(c => `<button class="nchip ${chip === c ? 'on' : ''}" data-ui="chip" data-v="${c}">${c === 'all' ? 'TẤT<br>TAY' : short(c)}</button>`).join('')}</div>
+      <div class="dockrow"><button data-act="undo" ${!shaking && v.canUndo.includes(me) ? '' : 'disabled'}>↶ Hoàn tác</button><button data-act="double" ${!shaking && total && coins >= total ? '' : 'disabled'}>x2</button>
+      ${host ? (shaking ? '<button class="go" data-act="open">MỞ BÁT</button>' : `<button class="go" data-act="roll" ${Object.keys(v.bets).length ? '' : 'disabled'}>LẮC NGAY</button>`) : `<span class="wait">${shaking ? 'Đang lắc…' : total ? 'Chờ chủ phòng lắc' : 'Đặt cửa đi nào'}</span>`}</div>`);
+
+    setHTML('#bc-hist', `<div class="bc-histhead" data-ui="hist"><b>10 ván gần nhất</b><small>Xem cho vui – mỗi lần lắc đều ngẫu nhiên</small></div>
+      ${v.history.length ? v.history.slice().reverse().map((d, i) => `<div class="hrow"><span>${v.rollId - (shaking ? 1 : 0) - i}</span>${d.map(f => `<img src="${bcImg(f)}" alt="${BC[f][0]}">`).join('')}</div>`).join('') : '<small>Chưa có ván nào</small>'}
+      <div class="people">${Object.entries(v.bets).map(([id, b]) => playerLine(id, '🍂 ' + money(b.reduce((a, c) => a + c, 0)))).join('')}</div>`);
+
+    if (opened) {
+      setTimeout(() => {
+        bcBeams(v.dice);
+        const most = Math.max(...v.dice.map(f => v.dice.filter(d => d === f).length));
+        if (most > 1) FX.banner(`NỔ x${most}!`);
+        if (myNet > 0) {
+          FX.sfx('arp' + most);
+          const d = document.createElement('div');
+          d.className = 'bigwin'; d.textContent = '+' + money(myNet);
+          document.body.append(d);
+          setTimeout(() => d.remove(), 2200);
+        } else if (myNet < 0) FX.sfx('lose');
+      }, 350);
+    }
   },
-  ui(name, d) { if (name === 'chip') { App.local.chip = Number(d.v); render(); } },
+  ui(name, d, el) {
+    if (name === 'chip') { App.local.chip = d.v === 'all' ? 'all' : Number(d.v); FX.sfx('chip'); render(); }
+    if (name === 'hist') document.getElementById('bc-hist').classList.toggle('open');
+    if (name === 'put') {
+      let amt = App.local.chip || 1000;
+      const face = Number(d.f);
+      if (amt === 'all') {
+        amt = Math.floor(P(App.st.me).coins / 1000) * 1000;
+        if (!amt) return toast('Bạn hết Lá vàng rồi');
+        if (!confirm(`Đặt tất cả ${money(amt)} Lá vàng vào ${BC[face][0]}?`)) return;
+      }
+      const r = el.getBoundingClientRect();
+      bcBurst(r.left + r.width / 2, r.top + r.height / 2, BC[face][2]);
+      FX.sfx('chip');
+      act('bet', { face, amt });
+    }
+  },
 };
 
 /* ---------- BÀI MÀU ---------- */
