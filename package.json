@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node test/rules.js",
+    "test": "node test/rules.js && node test/phong.js",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },

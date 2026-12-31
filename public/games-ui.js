@@ -62,7 +62,7 @@ const loto = {
     const caller = t.config.mode === 'delegate' && t.config.caller ? t.config.caller : App.st.room.host;
     setHTML('#lt-top', live ? `<div class="card lt-bar"><div class="current ${fresh ? 'pop' : ''}" data-n="${shown.length}">${local.busy ? '?' : shown.at(-1) ?? '…'}</div>
       <div class="lt-info"><div class="recent">${shown.slice(-6, -1).reverse().map(n => `<i>${n}</i>`).join('')}</div>
-      <small>Đã gọi ${shown.length}/90 · Hũ 🍂 ${money(v.pot)}</small>
+      <small>Đã gọi ${shown.length}/90 · Hũ ${VANG} ${money(v.pot)}</small>
       <div class="row">${playing && t.config.mode !== 'auto' && (me === caller || isHost()) ? btn('call', '📣 Gọi số', {}, 'primary') : ''}
       <button data-ui="voice">${store.get('voice') === 'off' ? '🔇 Đọc số: tắt' : '🔊 Đọc số: bật'}</button><button data-ui="repeat">↻ Đọc lại</button></div></div></div>` : '');
     setHTML('#lt-board', live ? `<details class="card" ${App.local.board ?? innerWidth > 700 ? 'open' : ''}><summary data-ui="board">Bảng 90 số</summary><div class="board">${Array.from({ length: 90 }, (_, i) => `<span class="${called.has(i + 1) ? 'hit' : ''}">${i + 1}</span>`).join('')}</div></details>` : '');
@@ -254,7 +254,7 @@ function cnUI() {   // nút bấm và trạng thái, cập nhật sau khi diễn
 }
 const cangua = {
   icon: '🐎', name: 'Cá ngựa', seatNames: SEATS,
-  config: t => t.phase === 'playing' ? '' : [['payExit', 'Ăn lá khi xuất chuồng'], ['payEnter', 'Khi vào chuồng'], ['paySix', 'Khi lên ô 6'], ['payKick', 'Khi đá ngựa'], ['footDouble', 'Chân chuồng ×2']].map(([k, l]) => check(k, t.config[k], l)).join(' '),
+  config: t => t.phase === 'playing' ? '' : [['payExit', 'Ăn vàng khi xuất chuồng'], ['payEnter', 'Khi vào chuồng'], ['paySix', 'Khi lên ô 6'], ['payKick', 'Khi đá ngựa'], ['footDouble', 'Chân chuồng ×2']].map(([k, l]) => check(k, t.config[k], l)).join(' '),
   render(t) {
     const v = t.v, sig = t.seats.join() + (v.horses ? 'g' : 'w');
     if (App.local.sig !== sig) { $('#play').innerHTML = ''; App.local = { sig }; }
@@ -548,7 +548,7 @@ const baucua = {
 
     setHTML('#bc-hist', `<div class="bc-histhead" data-ui="hist"><b>10 ván gần nhất</b><small>Xem cho vui – mỗi lần lắc đều ngẫu nhiên</small></div>
       ${v.history.length ? v.history.slice().reverse().map((d, i) => `<div class="hrow"><span>${v.rollId - (shaking ? 1 : 0) - i}</span>${d.map(f => `<img src="${bcImg(f)}" alt="${BC[f][0]}">`).join('')}</div>`).join('') : '<small>Chưa có ván nào</small>'}
-      <div class="people">${Object.entries(v.bets).map(([id, b]) => playerLine(id, '🍂 ' + money(b.reduce((a, c) => a + c, 0)))).join('')}</div>`);
+      <div class="people">${Object.entries(v.bets).map(([id, b]) => playerLine(id, VANG + ' ' + money(b.reduce((a, c) => a + c, 0)))).join('')}</div>`);
 
     if (opened) {
       setTimeout(() => {
@@ -573,8 +573,8 @@ const baucua = {
       const face = Number(d.f);
       if (amt === 'all') {
         amt = Math.floor(P(App.st.me).coins / 1000) * 1000;
-        if (!amt) return toast('Bạn hết Lá vàng rồi');
-        if (!confirm(`Đặt tất cả ${money(amt)} Lá vàng vào ${BC[face][0]}?`)) return;
+        if (amt <= 0) return toast('Bạn hết thỏi vàng rồi');
+        if (!confirm(`Đặt tất cả ${money(amt)} thỏi vàng vào ${BC[face][0]}?`)) return;
       }
       const r = el.getBoundingClientRect();
       bcBurst(r.left + r.width / 2, r.top + r.height / 2, BC[face][2]);

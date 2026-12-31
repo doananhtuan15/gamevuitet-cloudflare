@@ -36,7 +36,7 @@ function open(t, ctx) {
 // cộng thêm một lượt đặt (mảng 6 số), nhớ lại để hoàn tác
 function put(t, pid, add, ctx) {
   const total = sum(add);
-  if (ctx.coins(pid) < total) fail('Không đủ Lá vàng');
+  if (ctx.coins(pid) < total) fail('Không đủ thỏi vàng');
   ctx.pay(pid, null, total);
   const b = (t.s.bets[pid] ||= [0, 0, 0, 0, 0, 0]);
   add.forEach((v, i) => { b[i] += v; });

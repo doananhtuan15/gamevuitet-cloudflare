@@ -21,7 +21,7 @@ Lần đầu:
 5. Bấm Deploy, chờ báo thành công. Địa chỉ game có dạng `https://hoi-tet.<tên-tài-khoản>.workers.dev`.
    Giao diện Cloudflare thỉnh thoảng đổi chữ trên nút; nếu khác mô tả, chụp màn hình gửi lại.
 
-Cập nhật bản mới: tải tệp mới đè lên kho GitHub, Cloudflare tự triển khai lại. Người chơi tải lại trang; phòng và Lá vàng vẫn còn.
+Cập nhật bản mới: tải tệp mới đè lên kho GitHub, Cloudflare tự triển khai lại. Người chơi tải lại trang; phòng và thỏi vàng vẫn còn.
 
 ### Kiểm tra sau khi đưa lên (làm trên điện thoại thật)
 1. Tạo phòng, cho 2–3 máy vào bằng mã QR.
@@ -35,7 +35,7 @@ Cập nhật bản mới: tải tệp mới đè lên kho GitHub, Cloudflare t�
 - Phòng không ai vào 14 ngày sẽ tự xoá.
 
 ## Đưa lên Render (cách cũ, vẫn chạy được)
-Build command: `npm install` · Start command: `npm start`. Trên Render, khởi động lại là mất phòng và Lá vàng.
+Build command: `npm install` · Start command: `npm start`. Trên Render, khởi động lại là mất phòng và thỏi vàng.
 
 ## Nguồn
 - Hình 3D: Fluent Emoji của Microsoft (MIT).
@@ -45,9 +45,9 @@ Build command: `npm install` · Start command: `npm start`. Trên Render, khởi
 - Bàn cờ cá ngựa, 4 linh vật, bàn và đá ô ăn quan lấy từ ảnh bạn gửi.
 
 ## Lưu ý
-- Trên Cloudflare phòng và Lá vàng được lưu lại. Khi chạy tại nhà bằng `npm start` thì tắt máy chủ là mất.
+- Trên Cloudflare phòng và thỏi vàng được lưu lại. Khi chạy tại nhà bằng `npm start` thì tắt máy chủ là mất.
 - Ảnh nền riêng: đặt tệp `public/bg.jpg` (dùng ảnh bạn có quyền sử dụng).
-- Lá vàng chỉ để giải trí, không quy đổi tiền.
+- thỏi vàng chỉ để giải trí, không quy đổi tiền.
 
 ## Luật đã chọn (chỗ bạn chưa ghi rõ)
 - Lô tô: hệ thống tự khoanh số và tự báo kinh khi đủ 5 số một hàng; kinh trùng thì chia hũ. Giá mỗi vé = mức cược.
@@ -56,6 +56,13 @@ Build command: `npm install` · Start command: `npm start`. Trên Render, khởi
 - Bầu cua: nhà cái là hệ thống, chủ phòng bấm lắc.
 - Bài Màu: luật kiểu Uno; không đỡ +2/+4 (chỉ cộng dồn khi một người hạ nhiều lá cùng lúc).
 - Ô ăn quan: quan = 10 điểm, không áp dụng "quan non".
+
+## Thay đổi ở bản 6
+- Đổi Lá vàng thành thỏi vàng, vốn vào phòng 1.000.000. Số vàng được phép âm ở Tiến lên, Xì dách, Cá ngựa, Bài Màu, Ô ăn quan; Lô tô và Bầu Cua vẫn phải đủ vàng mới đặt được.
+- Phòng cũ được cộng thêm 900.000 cho mỗi người.
+- Chủ phòng bấm ✕ cạnh tên để xoá người đang vắng (khi người đó không trong ván). Vào lại đúng tên thì nhận lại số vàng.
+- Rời phòng giữa ván: được xoá khi ván đó kết thúc.
+- "Đặt lại vàng" chỉ dùng được khi không có ván nào đang chơi, và xoá luôn tiền đang đặt ở Bầu Cua.
 
 ## Thay đổi ở bản 5: Bầu Cua Neon
 - Bàn neon riêng cho Bầu Cua, 6 linh vật lấy từ ảnh bạn gửi.
@@ -85,5 +92,6 @@ Build command: `npm install` · Start command: `npm start`. Trên Render, khởi
     npm run dev                 (giả lập Cloudflare trên máy, http://localhost:8787)
     node test/tai.js            (20 người; đặt URL=ws://127.0.0.1:8787)
     node test/rules.js
+    node test/phong.js
     RATE=1000000 npm start      (cửa sổ 1)
     node test/bots.js           (cửa sổ 2)

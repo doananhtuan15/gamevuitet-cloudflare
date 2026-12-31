@@ -6,6 +6,8 @@ const store = {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => Number(n).toLocaleString('vi-VN');
+const START = 1000000;
+const VANG = '<img class="vang" src="img/thoi.svg" alt="thỏi vàng">';
 const App = { st: null, game: null, tickets: [], session: null, skew: 0, sel: new Set(), local: {}, seen: new Set(), html: {} };
 let ws, retry, beat, lastRx = 0;
 
@@ -69,6 +71,7 @@ function setHTML(id, html) { if (App.html[id] !== html) { App.html[id] = html; $
 const P = id => App.st.room.players.find(p => p.id === id);
 const nm = id => esc(P(id)?.name ?? '—');
 const isHost = () => App.st.room.host === App.st.me;
+const kickBtn = p => p && !p.online && isHost() ? ` <button class="kick" data-ui="kick" data-id="${p.id}" aria-label="Xoá ${esc(p.name)} khỏi phòng">✕</button>` : '';
 
 function open(game) {
   App.game = game; App.sel.clear(); App.local = {}; App.html = {};
@@ -85,7 +88,7 @@ function render() {
   const me = P(st.me);
   if (App.coins != null && me.coins !== App.coins) coinFloat(me.coins - App.coins);
   App.coins = me.coins;
-  setHTML('#meinfo', `<b>${esc(me.name)}</b>${isHost() ? ' 👑' : ''}<br>🍂 ${money(me.coins)} · Phòng ${st.room.code}`);
+  setHTML('#meinfo', `<b>${esc(me.name)}</b>${isHost() ? ' 👑' : ''}<br>${VANG} ${money(me.coins)}<br>Phòng ${st.room.code}`);
   $('#back').hidden = !App.game;
   $('#lobby').hidden = !!App.game;
   $('#table').hidden = !App.game;
@@ -112,7 +115,7 @@ function badges(players) {
     const max = Math.max(...players.map(p => p[key]));
     if (max > min) players.filter(p => p[key] === max).forEach(p => (out[p.id] ||= []).push([icon, label]));
   };
-  top('coins', 100000, '💰', 'Đại gia đầu xuân');
+  top('coins', START, '💰', 'Đại gia đầu xuân');
   top('cardWins', 0, '🃏', 'Thần bài');
   top('lixi', 0, '🧧', 'Lộc phát');
   return out;
@@ -121,7 +124,7 @@ const delta = n => n ? `<em class="${n > 0 ? 'up' : 'down'}">${n > 0 ? '▲ +' :
 function coinFloat(n) {
   const d = document.createElement('div');
   d.className = 'coinfloat ' + (n > 0 ? 'up' : 'down');
-  d.textContent = (n > 0 ? '+' : '−') + money(Math.abs(n)) + ' 🍂';
+  d.innerHTML = (n > 0 ? '+' : '−') + money(Math.abs(n)) + ' ' + VANG;
   document.body.append(d);
   setTimeout(() => d.remove(), 1800);
 }
@@ -132,8 +135,8 @@ function renderLobby() {
   const bd = badges(st.room.players);
   setHTML('#lobby', `<div class="card">
     <div class="roomhead"><div class="roomcode">Mã phòng<b>${st.room.code}</b></div>
-      <div class="tools"><button data-ui="copy"><i>🔗</i>Link mời</button><button data-ui="qr"><i>📱</i>Mã QR</button>${isHost() ? '<button class="primary" data-ui="lixi"><i>🧧</i>Lì xì</button><button data-ui="coins"><i>♻️</i>Đặt lại lá</button>' : ''}<button data-ui="leave"><i>🚪</i>Rời phòng</button></div></div>
-    <div class="people">${st.room.players.map(p => `<span class="chip ${p.online ? '' : 'off'}">${p.id === st.room.host ? '👑 ' : ''}${esc(p.name)}${(bd[p.id] || []).map(x => x[0]).join('')}</span>`).join('')}</div>
+      <div class="tools"><button data-ui="copy"><i>🔗</i>Link mời</button><button data-ui="qr"><i>📱</i>Mã QR</button>${isHost() ? '<button class="primary" data-ui="lixi"><i>🧧</i>Lì xì</button><button data-ui="coins"><i>♻️</i>Đặt lại vàng</button>' : ''}<button data-ui="leave"><i>🚪</i>Rời phòng</button></div></div>
+    <div class="people">${st.room.players.map(p => `<span class="chip ${p.online ? '' : 'off'}">${p.id === st.room.host ? '👑 ' : ''}${esc(p.name)}${(bd[p.id] || []).map(x => x[0]).join('')}${kickBtn(p)}</span>`).join('')}</div>
     <div class="muted">${st.room.players.filter(p => p.online).length}/${st.room.players.length} người đang trực tuyến</div>
   </div>
   <div class="games">${Object.entries(GameUI).map(([id, g]) => {
@@ -142,14 +145,14 @@ function renderLobby() {
     const action = s.mine ? 'Về bàn' : playing ? 'Xem ván' : g.noStart ? 'Đặt cửa' : g.ownSeat ? 'Chọn vé' : g.seatNames ? 'Chọn ghế' : s.n >= s.max ? 'Xem bàn' : 'Vào bàn';
     return `<div class="game t-${id} ${playing ? 'live' : ''}" data-open="${id}"><img src="img/t_${id}.png" alt=""><b>${g.name}</b><small>${status}${s.mine ? ' · có bạn' : ''}</small><button ${action === 'Vào bàn' ? `data-join="${id}"` : ''}>${action} ›</button></div>`;
   }).join('')}</div>
-  <div class="card board-rank"><h3>🏆 Bảng vàng đầu xuân</h3>${top.map((p, i) => `<div class="rankrow"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${esc(p.name)} ${(bd[p.id] || []).map(([ic, l]) => `<u>${ic} ${l}</u>`).join('')}</span><span class="amt"><b>🍂 ${money(p.coins)}</b>${delta(p.coins - 100000)}</span></div>`).join('')}</div>`);
+  <div class="card board-rank"><h3>🏆 Bảng vàng đầu xuân</h3>${top.map((p, i) => `<div class="rankrow"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${esc(p.name)} ${(bd[p.id] || []).map(([ic, l]) => `<u>${ic} ${l}</u>`).join('')}</span><span class="amt"><b>${VANG} ${money(p.coins)}</b>${delta(p.coins - START)}</span></div>`).join('')}</div>`);
 }
 
 function controls(t) {
   const st = App.st, ui = GameUI[t.id], me = st.me, mine = t.seats.includes(me), playing = t.phase === 'playing', host = isHost();
   let h = `<div class="card"><div class="ttl"><h3><img src="img/t_${t.id}.png" alt=""> ${ui.name}</h3><button data-ui="help">❓ Cách chơi</button></div>`;
   if (!playing) h += `<ul class="quick">${QUICK[t.id].map(x => `<li>${x}</li>`).join('')}</ul>`;
-  h += `<div class="people">${t.seats.map((id, i) => id ? `<span class="chip ${t.ready.includes(id) ? 'ok' : ''} ${P(id)?.online ? '' : 'off'}">${ui.seatNames ? ui.seatNames[i] + ': ' : ''}${nm(id)}${!playing && t.ready.includes(id) ? ' ✓' : ''}</span>` : '').join('') || '<span class="muted">Chưa ai vào bàn</span>'}</div><div class="row" style="margin-top:10px">`;
+  h += `<div class="people">${t.seats.map((id, i) => id ? `<span class="chip ${t.ready.includes(id) ? 'ok' : ''} ${P(id)?.online ? '' : 'off'}">${ui.seatNames ? ui.seatNames[i] + ': ' : ''}${nm(id)}${!playing && t.ready.includes(id) ? ' ✓' : ''}${playing ? '' : kickBtn(P(id))}</span>` : '').join('') || '<span class="muted">Chưa ai vào bàn</span>'}</div><div class="row" style="margin-top:10px">`;
   if (!playing && !ui.noStart) {
     if (ui.seatNames) h += ui.seatNames.map((n, i) => t.seats[i] ? '' : `<button data-sit="${i}">Ngồi ghế ${n}</button>`).join('');
     else if (!mine && !ui.ownSeat) h += `<button class="primary" data-ui="sit">Vào bàn</button>`;
@@ -163,7 +166,7 @@ function controls(t) {
   h += '</div>';
   if (host) {
     h += `<div class="row" style="margin-top:8px"><label>Mức cược <select data-cfg="stake" ${playing ? 'disabled' : ''}>${[0, 1000, 2000, 5000, 10000, 20000].map(v => `<option value="${v}" ${t.config.stake === v ? 'selected' : ''}>${money(v)}</option>`).join('')}</select></label>${ui.config ? ui.config(t) : ''}</div>`;
-  } else h += `<div class="muted" style="margin-top:6px">Mức cược: ${money(t.config.stake)} Lá vàng</div>`;
+  } else h += `<div class="muted" style="margin-top:6px">Mức cược: ${money(t.config.stake)} thỏi vàng</div>`;
   return h + '</div>';
 }
 
@@ -199,8 +202,8 @@ function showResult(t) {
   if (t.id === 'loto' && r.winners.length) FX.say('kinh');
 }
 function showLixi(m) {
-  FX.sfx('coin'); FX.confetti(['🧧', '🍂', '✨']);
-  openModal({ icon: '🧧', title: `Bạn nhận ${money(m.amt)} Lá vàng!`, who: 'Lì xì đầu năm cho cả phòng',
+  FX.sfx('coin'); FX.confetti(['🧧', '🪙', '✨']);
+  openModal({ icon: '🧧', title: `Bạn nhận ${money(m.amt)} thỏi vàng!`, who: 'Lì xì đầu năm cho cả phòng',
     body: `<div class="lixilist">${m.all.map((x, i) => `<div class="rankrow"><span>${i ? '' : '🌟 '}${esc(x.name)}</span><b>+${money(x.amt)}</b></div>`).join('')}</div>` });
 }
 
@@ -213,15 +216,16 @@ document.addEventListener('click', e => {
   if (d.sit) return send({ type: 'sit', game, seat: Number(d.sit) });
   if (d.act) return act(d.act, d.args ? JSON.parse(d.args) : {});
   if (d.ui === 'help') return showHelp();
+  if (d.ui === 'kick') { if (confirm(`Xoá ${P(d.id)?.name} khỏi phòng? Vào lại đúng tên sẽ nhận lại số vàng.`)) send({ type: 'kick', id: d.id }); return; }
   if (d.ui === 'qr') return showQR();
   if (d.ui === 'lixi') return send({ type: 'lixi' });
   if (d.ui === 'copy') {
     const url = `${location.origin}/?phong=${App.st.room.code}`;
     navigator.clipboard?.writeText(url).then(() => toast('Đã sao chép link'), () => prompt('Link mời:', url)) ?? prompt('Link mời:', url);
   } else if (d.ui === 'leave') { send({ type: 'leave' }); }
-  else if (d.ui === 'coins') { if (confirm('Đặt lại Lá vàng của mọi người về 100.000?')) send({ type: 'resetCoins' }); }
+  else if (d.ui === 'coins') { if (confirm('Đặt lại thỏi vàng của mọi người về 1.000.000?')) send({ type: 'resetCoins' }); }
   else if (['sit', 'ready', 'stand', 'start', 'skip'].includes(d.ui)) send({ type: d.ui, game });
-  else if (d.ui === 'cancel') { if (confirm('Huỷ ván và hoàn lại Lá vàng?')) send({ type: 'cancel', game }); }
+  else if (d.ui === 'cancel') { if (confirm('Huỷ ván và hoàn lại thỏi vàng?')) send({ type: 'cancel', game }); }
   else GameUI[game]?.ui?.(d.ui, d, b);
 });
 document.addEventListener('change', e => {

@@ -134,6 +134,6 @@ const rand = a => a[Math.floor(Math.random() * a.length)];
   bots[1].ws.close(); await sleep(50);
   const back = await bot({ type: 'resume', code: host.code, token: bots[1].token });
   assert.strictEqual(back.st.me, bots[1].st.me); console.log('OK nối lại phiên, không lộ bài');
-  console.log('Tổng Lá vàng:', total());
+  console.log('Tổng thỏi vàng:', total());
   process.exit(0);
 })().catch(e => { console.error(e.message); process.exit(1); });

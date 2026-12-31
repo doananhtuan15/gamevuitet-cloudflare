@@ -85,7 +85,7 @@ function apply(t, ctx, mv) {
   const collect = why => {
     if (!stake) return;
     for (let o = 0; o < 4; o++) if (o !== s && t.s.horses[o] && !t.s.out.includes(o)) ctx.pay(t.seats[o], me, stake);
-    ctx.log(`${NAMES[s]} nhận Lá vàng: ${why}`);
+    ctx.log(`${NAMES[s]} nhận thỏi vàng: ${why}`);
   };
   const kick = c => {
     const o = occupant(t, c);

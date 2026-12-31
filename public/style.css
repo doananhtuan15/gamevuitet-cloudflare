@@ -397,3 +397,7 @@ body.neon #banner.show{color:#ffe600;-webkit-text-stroke-color:#ff007f}
 body.lite .spark,body.lite .beams{display:none}
 body.lite.neon .neonbc .cell,body.lite.neon .arena{box-shadow:none}
 body.lite .bigwin{animation:coinfloat 2.2s forwards!important}
+
+.vang{width:1.35em;height:.93em;vertical-align:-.1em;display:inline-block}
+.chip .kick{min-width:0;min-height:0;width:24px;height:24px;padding:0;margin-left:4px;font-size:12px;line-height:1;border-radius:50%}
+@media(max-width:600px){#meinfo{line-height:1.25}}

@@ -50,7 +50,7 @@ function check(t, ctx) {
   const share = Math.floor(t.s.pot / winners.length);
   winners.forEach(w => ctx.pay(null, w, share));
   t.s.winRows = detail;
-  ctx.finish(winners, 'KINH RỒI!', detail.join('\n') + (share ? `\nMỗi người thắng nhận ${share.toLocaleString('vi-VN')} Lá vàng` : ''));
+  ctx.finish(winners, 'KINH RỒI!', detail.join('\n') + (share ? `\nMỗi người thắng nhận ${share.toLocaleString('vi-VN')} thỏi vàng` : ''));
 }
 const label = id => `${Math.floor(id / 2) + 1}${id % 2 ? 'B' : 'A'}`;
 
@@ -90,7 +90,7 @@ module.exports = {
     if (t.seats.some(p => !t.s.picks[p]?.length)) fail('Có người chưa chọn vé');
     const cost = p => t.config.stake * t.s.picks[p].length;
     const poor = t.seats.find(p => ctx.coins(p) < cost(p));
-    if (poor) fail(`${ctx.name(poor)} không đủ Lá vàng`);
+    if (poor) fail(`${ctx.name(poor)} không đủ thỏi vàng`);
     t.s.pot = 0;
     for (const p of t.seats) { ctx.pay(p, null, cost(p)); t.s.pot += cost(p); }
     t.s.called = [];
